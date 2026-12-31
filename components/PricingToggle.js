@@ -8,142 +8,57 @@ export default function PricingToggle() {
   const [yearly, setYearly] = useState(false);
 
   return (
-    <section id="pricing" className="scroll-mt-20">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-6">
+    <section id="pricing" className="mx-auto max-w-5xl scroll-mt-24">
+      <div className="mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="font-display text-2xl font-semibold">Pricing</h2>
-          <p className="text-sm text-[#8A836F] mt-1">
-            Free for a month. No card required to start.
-          </p>
+          <h2 className="font-display text-3xl font-semibold tracking-tight text-[#211F1B] sm:text-4xl">Simple pricing.</h2>
+          <p className="mt-2 text-base text-[#5E5649]">One month free. No credit card required to start.</p>
         </div>
-
-        {/* Monthly / Yearly switch */}
-        <div
-          className="inline-flex items-center rounded-lg p-1 self-start"
-          style={{ background: "#EFE9DA" }}
-          role="group"
-          aria-label="Billing period"
-        >
-          <button
-            type="button"
-            onClick={() => setYearly(false)}
-            aria-pressed={!yearly}
-            className="px-4 py-1.5 rounded-md text-sm font-medium transition-colors"
-            style={
-              !yearly
-                ? { background: "#FFFFFF", color: "#211F1B", boxShadow: "0 1px 2px rgba(33,31,27,0.10)" }
-                : { background: "transparent", color: "#6B6558" }
-            }
-          >
+        <div role="group" aria-label="Billing period" className="inline-flex self-start rounded-xl border border-[#DDD3BF] bg-[#F2E8D5] p-1">
+          <button type="button" onClick={() => setYearly(false)} aria-pressed={!yearly}
+            className={"rounded-lg px-4 py-2 text-sm font-semibold transition-colors " + (!yearly ? "bg-white text-[#211F1B] shadow-sm" : "text-[#5E5649] hover:text-[#211F1B]")}>
             Monthly
           </button>
-          <button
-            type="button"
-            onClick={() => setYearly(true)}
-            aria-pressed={yearly}
-            className="px-4 py-1.5 rounded-md text-sm font-medium transition-colors inline-flex items-center gap-2"
-            style={
-              yearly
-                ? { background: "#FFFFFF", color: "#211F1B", boxShadow: "0 1px 2px rgba(33,31,27,0.10)" }
-                : { background: "transparent", color: "#6B6558" }
-            }
-          >
-            Yearly
-            <span
-              className="text-[10px] font-semibold tracking-wide uppercase rounded px-1.5 py-0.5"
-              style={{ background: "#E4EDE3", color: "#3F5C46" }}
-            >
-              2 months free
-            </span>
+          <button type="button" onClick={() => setYearly(true)} aria-pressed={yearly}
+            className={"flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors " + (yearly ? "bg-white text-[#211F1B] shadow-sm" : "text-[#5E5649] hover:text-[#211F1B]")}>
+            Yearly <span className="rounded-full bg-[#F2E8D5] px-2 py-1 text-[10px] font-bold uppercase text-[#765C2F]">2 months free</span>
           </button>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div className="grid gap-4 md:grid-cols-3">
         {TIERS.map((tier) => {
-          const monthlyTotal = tier.price * 12;
-          const saves = monthlyTotal - tier.annual;
-          const pct = Math.round((saves / monthlyTotal) * 100);
-          const effective = (tier.annual / 12).toFixed(2).replace(/\.00$/, "");
-
+          const annualPrice = tier.annual;
+          const savings = tier.price * 12 - annualPrice;
+          const isStarter = tier.id === "starter";
           return (
-            <div
-              key={tier.id}
-              className="border border-line rounded-xl p-5 bg-white flex flex-col"
-            >
-              <div className="flex items-center gap-2 flex-wrap">
-                <div className="font-display text-lg font-semibold">{tier.name}</div>
-                {tier.highlight && (
-                  <span
-                    className="text-[10px] font-semibold tracking-wide uppercase rounded px-1.5 py-0.5"
-                    style={{ background: "#EDE6D6", color: "#8F6E32" }}
-                  >
-                    {tier.highlight}
-                  </span>
-                )}
+            <article key={tier.id} className={"flex min-w-0 flex-col rounded-2xl border bg-white p-5 sm:p-6 " + (isStarter ? "border-[#B08A44] shadow-[0_8px_30px_rgba(33,31,27,0.07)]" : "border-[#DDD3BF]")}>
+              <div className="flex min-h-7 flex-wrap items-center justify-between gap-2">
+                <h3 className="font-display text-xl font-semibold text-[#211F1B]">{tier.name}</h3>
+                {tier.highlight && <span className="rounded-full bg-[#F2E8D5] px-2 py-1 text-[10px] font-bold uppercase tracking-wide text-[#765C2F]">{tier.highlight}</span>}
               </div>
-
-              {yearly ? (
-                <>
-                  <div className="text-2xl font-semibold mt-1 font-mono">
-                    ${tier.annual.toLocaleString()}
-                    <span className="text-sm font-normal text-[#8A836F]">/yr</span>
-                  </div>
-                  <div className="flex items-center gap-2 mt-1 mb-2 flex-wrap">
-                    <span className="text-xs text-[#8A836F] font-mono">
-                      ${effective}/mo effective
-                    </span>
-                    <span
-                      className="text-[11px] font-semibold rounded px-1.5 py-0.5"
-                      style={{ background: "#E4EDE3", color: "#3F5C46" }}
-                    >
-                      Save ${saves.toLocaleString()} ({pct}%)
-                    </span>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="text-2xl font-semibold mt-1 font-mono">
-                    ${tier.price}
-                    <span className="text-sm font-normal text-[#8A836F]">/mo</span>
-                  </div>
-                  <div className="text-xs text-[#8A836F] mt-1 mb-2 font-mono">
-                    ${tier.annual.toLocaleString()}/yr if paid yearly
-                  </div>
-                </>
-              )}
-
-              <p className="text-sm text-[#8A836F]">{tier.blurb}</p>
-
-              {tier.features && (
-                <ul className="mt-3 space-y-1.5">
-                  {tier.features.map((f) => (
-                    <li
-                      key={f}
-                      className="text-sm text-[#6B6558] flex gap-2 leading-snug"
-                    >
-                      <span aria-hidden="true" style={{ color: "#B08A44" }}>
-                        &bull;
-                      </span>
-                      <span>{f}</span>
+              <p className="mt-4 font-mono text-[32px] font-bold tracking-tight text-[#211F1B]">
+                ${(yearly ? tier.annual : tier.price).toLocaleString()}
+                <span className="ml-1 font-body text-sm font-medium text-[#5E5649]">/{yearly ? "yr" : "mo"}</span>
+              </p>
+              <p className="mt-1 text-xs font-medium text-[#5E5649]">
+                {yearly ? "Save $" + savings.toLocaleString() + " a year" : "Billed monthly"}
+              </p>
+              <p className="mt-4 min-h-10 text-sm leading-relaxed text-[#514B40]">{tier.blurb}</p>
+              <div className="mt-4 border-t border-[#EDE6D6] pt-4">
+                <ul className="space-y-2.5">
+                  {tier.features.map((feature) => (
+                    <li key={feature} className="flex items-start gap-2 text-sm leading-snug text-[#514B40]">
+                      <span aria-hidden="true" className="shrink-0 font-bold text-[#8F6E32]">✓</span>
+                      <span>{feature}</span>
                     </li>
                   ))}
                 </ul>
-              )}
-
-              {tier.id === "starter" && yearly && (
-                <p className="text-xs text-[#6B6558] mt-2">
-                  One job typically covers the whole year.
-                </p>
-              )}
-
-              <Link
-                href="/signup"
-                className="mt-auto pt-4 inline-block text-center px-4 py-2 rounded-md text-sm font-medium border border-line hover:border-[#B08A44] transition-colors"
-              >
-                Start free
-              </Link>
-            </div>
+              </div>
+              <div className="mt-auto pt-6">
+                <Link href="/signup" className={"block rounded-lg border px-4 py-3 text-center text-sm font-semibold transition-colors " + (isStarter ? "border-[#B08A44] bg-[#C39A55] text-[#211F1B] hover:bg-[#B08A44]" : "border-[#DDD3BF] text-[#211F1B] hover:border-[#8F6E32] hover:bg-[#FAF7F0]")}>Start free</Link>
+              </div>
+            </article>
           );
         })}
       </div>

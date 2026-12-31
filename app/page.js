@@ -1,448 +1,119 @@
 import Link from "next/link";
 import Footer from "@/components/Footer";
 import PricingToggle from "@/components/PricingToggle";
-import DemoSwitcher from "@/components/DemoSwitcher";
+import ProductPreview from "@/components/ProductPreview";
 import LandingNav from "@/components/LandingNav";
 import RoiCalculator from "@/components/RoiCalculator";
+import { TIERS } from "@/lib/pricing";
 
+const starterPrice = TIERS.find((tier) => tier.id === "starter").price;
 
-// Kept to seven. Eleven answers on a landing page is a wall nobody reads, and
-// the ones below are the objections that actually come up first.
-//
-// ACCURACY RULE, throughout: estimate, ballpark or range, never "agreed
-// price". The widget gives a number to start a conversation, not a quote the
-// shop is bound to, and saying otherwise would land a customer in a fight
-// with their own customer.
-const FAQS = [
-  {
-    q: "Why not just use a contact form?",
-    a: [
-      "A contact form takes their message and leaves them waiting. While they wait they ask two other shops, and whoever answers first is the one they talk to.",
-      "Knollside gives them a real ballpark in seconds and still captures the lead. Fewer tyre-kickers, and the calls you do get are from people who already know roughly what it costs.",
-    ],
-  },
-  {
-    q: "Am I locked into the price it shows?",
-    a: [
-      "No. It shows a range built from your own pricing, and it says plainly that it's an estimate. You still quote the job properly once you know the details.",
-      "Think of it as the number you'd say on the phone if someone asked what a kitchen usually runs.",
-    ],
-  },
-  {
-    q: "What if my pricing is complicated?",
-    a: [
-      "Most of it fits: a rate per unit, upgrade options, add-ons with flat or per-unit pricing, a minimum job, and a spread so you're quoting a range rather than a single number.",
-      "If a job is genuinely one-off, the estimator still captures the lead and you take it from there.",
-    ],
-  },
-  {
-    q: "Do I need someone technical to set it up?",
-    a: [
-      "No. You fill in your pricing, then copy one line into your website, the same way you'd add a YouTube video.",
-      "If your site was built by someone else, send them that line and it'll take them two minutes.",
-    ],
-  },
-  {
-    q: "Will my competitors see my pricing?",
-    a: [
-      "They can, the same as they can walk into your showroom or ask you for a quote. Anyone who wants your prices can already get them by asking.",
-      "The thing they can't copy is answering first.",
-    ],
-  },
-  {
-    q: "What happens to the leads?",
-    a: [
-      "They land in your dashboard with the person's name, number, and what they were pricing up, so you know what the conversation is about before you ring back.",
-    ],
-  },
-  {
-    q: "Can I cancel?",
-    a: [
-      "Any time, from the billing page. No call, no notice period.",
-    ],
-  },
+const STEPS = [
+  { title: "Set your prices", description: "Choose your trade and enter your materials, services, rates and add-ons." },
+  { title: "Share your estimator", description: "Add it to your website or share your own link by text, email or social media." },
+  { title: "Get leads", description: "Customers see a price range and send you their contact information and job details." },
 ];
+
+const FAQS = [
+  { q: "Am I locked into the price it shows?", a: "No. Customers see an estimated range based on your pricing. You confirm the final price." },
+  { q: "Do I need a website?", a: "No. You get a shareable estimator link. If you have a website, you can also embed it with one line of code." },
+  { q: "Can I change my pricing?", a: "Yes. You can change your materials, rates, options and add-ons anytime. Your estimator updates automatically." },
+  { q: "What happens to the leads?", a: "They appear in your dashboard with the customer's contact information and job details." },
+  { q: "Can competitors see my prices?", a: "Anyone who opens your estimator can see the resulting price ranges. You control what pricing you enter." },
+  { q: "Can I cancel?", a: "Yes. Cancel anytime from the billing page." },
+];
+
+const primaryButton = "inline-flex items-center justify-center gap-2 rounded-lg bg-[#C39A55] px-6 py-3 text-base font-semibold text-[#211F1B] hover:bg-[#B08A44] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8F6E32]";
 
 export default function LandingPage() {
   return (
-    <main className="max-w-6xl mx-auto px-5 py-10 sm:py-14">
-      <style>{`
-        .knollside-demo-frame { width: 100%; border: 0; display: block; height: 900px; }
-        @media (max-width: 1023px) {
-          .knollside-demo-frame { height: 1150px; }
-        }
-      `}</style>
-
+    <main className="mx-auto max-w-7xl px-4 sm:px-6">
       <LandingNav />
 
-      {/* ---------- HERO ---------- */}
-      <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-10 lg:gap-14 items-start mb-24">
-        {/* Left: the pitch */}
-        <div className="lg:pt-10">
-          <img
-            src="/knollside-logo.png"
-            alt="Knollside"
-            className="h-8 w-auto mb-7"
-          />
-
-          <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08] mb-5">
-            Your customers are ready to buy. Don&rsquo;t make them wait.
-          </h1>
-
-          <p className="text-lg text-[#6B6558] mb-7 max-w-xl">
-            Knollside quotes them instantly and captures the lead, so you
-            stop losing jobs to a callback.
-          </p>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/signup"
-              className="px-5 py-3 rounded-md text-sm font-medium text-white shadow-sm"
-              style={{ background: "linear-gradient(135deg, #C39A55, #8F6E32)" }}
-            >
-              Start free, no card required
-            </Link>
-            <Link
-              href="/login"
-              className="px-5 py-3 rounded-md text-sm font-medium text-[#6B6558]"
-            >
-              Log in
-            </Link>
-          </div>
-
-          <p className="mt-4 text-sm text-[#8A836F]">
-            Free for a month. Then from $390/year. One job pays for it.
-          </p>
+      <section className="mx-auto max-w-5xl px-1 pb-7 pt-7 text-center sm:pb-8 sm:pt-8">
+        <p className="mb-2 inline-flex items-center gap-2 rounded-full border border-[#DDD3BF] bg-[#F2E8D5] px-3 py-1 text-xs font-semibold uppercase tracking-wider text-[#765C2F]">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#B08A44]" aria-hidden="true" />
+          For service businesses
+        </p>
+        <h1 className="font-display text-[42px] font-semibold tracking-tight leading-[1.04] text-[#211F1B] sm:text-[48px] lg:text-[54px]">
+          Turn price requests <span className="text-[#8F6E32]">into leads.</span>
+        </h1>
+        <p className="mx-auto mt-3 max-w-3xl text-lg leading-relaxed text-[#514B40]">
+          Give customers an instant estimate using your prices, then follow up from one dashboard.
+        </p>
+        <div className="mt-5 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
+          <Link href="/signup" className={primaryButton}>Start free <span aria-hidden="true">→</span></Link>
+          <a href="#live-demo" className="inline-flex items-center justify-center rounded-lg border border-[#DDD3BF] bg-white px-6 py-3 text-base font-semibold text-[#211F1B] hover:border-[#8F6E32]">Try the product</a>
         </div>
-
-        <DemoSwitcher />
+        <p className="mt-3 text-sm font-medium text-[#5E5649]">One month free · No credit card · From ${starterPrice}/month</p>
       </section>
 
-      {/* ---------- THE WINDOW (pain / stats) ---------- */}
-      <section className="mb-24">
-        <span
-          className="text-xs font-semibold tracking-widest uppercase"
-          style={{ color: "#8F6E32" }}
-        >
-          The window
-        </span>
-        <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight mt-3 mb-4 max-w-2xl leading-[1.15]">
-          Whoever answers first gets the job.
-        </h2>
-        <p className="text-lg text-[#6B6558] mb-10 max-w-2xl">
-          When someone asks what a job costs, they&rsquo;re asking two or three
-          other shops the same day. The one who answers is the one they end up
-          talking to. Researchers tested exactly that. They filled in the
-          contact form at 1,000 companies and waited to see what came back.
-        </p>
+      <section id="live-demo" className="mx-auto mb-10 max-w-6xl scroll-mt-20 sm:mb-14" aria-label="Interactive product tour">
+        <ProductPreview />
+      </section>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-          <div className="rounded-xl p-6 bg-white border border-line">
-            <div className="font-display text-4xl font-semibold tracking-tight">
-              635<span className="text-2xl"> of 1,000</span>
-            </div>
-            <p className="text-sm text-[#6B6558] mt-2">
-              Never answered at all. The message just sat there.
-            </p>
-          </div>
-
-          <div className="rounded-xl p-6 bg-white border border-line">
-            <div className="font-display text-4xl font-semibold tracking-tight">
-              4<span className="text-2xl"> in 5</span>
-            </div>
-            <p className="text-sm text-[#6B6558] mt-2">
-              Didn&rsquo;t get back to them inside an hour.
-            </p>
-          </div>
-
-          <div className="rounded-xl p-6 bg-white border border-line">
-            <div className="font-display text-4xl font-semibold tracking-tight">
-              29<span className="text-2xl"> hrs</span>
-            </div>
-            <p className="text-sm text-[#6B6558] mt-2">
-              Average wait, counting only the ones who
-              bothered to reply.
-            </p>
-          </div>
+      <section aria-label="Key benefits" className="mx-auto mb-14 grid max-w-5xl gap-4 border-y border-[#DDD3BF] py-5 sm:grid-cols-3 sm:gap-5 sm:py-6">
+        <div className="px-1">
+          <p className="font-semibold text-[#211F1B]">Your prices. Your rules.</p>
+          <p className="mt-1 text-sm leading-relaxed text-[#5E5649]">Control the rates and confirm the final price.</p>
         </div>
-
-        <p className="text-xs text-[#8A836F] font-mono mb-10 max-w-2xl leading-relaxed">
-          Source: RevenueHero, &ldquo;We Tested Lead Response Times Of 1000 B2B
-          Sales Teams,&rdquo; March 2024. The companies tested were software
-          firms rather than trades. It&rsquo;s cited here because it&rsquo;s
-          the most recent measurement of how long people are left waiting.
-        </p>
-
-        <div
-          className="rounded-xl p-6 sm:p-7 border"
-          style={{ background: "#211F1B", borderColor: "#211F1B" }}
-        >
-          <p
-            className="font-display text-xl sm:text-2xl leading-snug max-w-3xl"
-            style={{ color: "#F7F3EA" }}
-          >
-            Knollside answers in seconds. At midnight, on a Sunday, while
-            you&rsquo;re under a sink.
-          </p>
-          <p className="text-sm mt-3 max-w-2xl" style={{ color: "#BDB49F" }}>
-            The customer gets a real number from your pricing while they&rsquo;re
-            still interested, and you get their name, number and job details
-            waiting in your dashboard.
-          </p>
-          <Link
-            href="/signup"
-            className="inline-block mt-6 text-sm font-medium px-5 py-2.5 rounded-md"
-            style={{ background: "#F7F3EA", color: "#211F1B" }}
-          >
-            Set yours up free &rarr;
-          </Link>
+        <div className="px-1 sm:border-l sm:border-[#DDD3BF] sm:pl-5">
+          <p className="font-semibold text-[#211F1B]">Your shop, always open.</p>
+          <p className="mt-1 text-sm leading-relaxed text-[#5E5649]">Give a rough price on your website or by link, anytime.</p>
+        </div>
+        <div className="px-1 sm:border-l sm:border-[#DDD3BF] sm:pl-5">
+          <p className="font-semibold text-[#211F1B]">Every inquiry organized.</p>
+          <p className="mt-1 text-sm leading-relaxed text-[#5E5649]">Track follow-ups, notes, and won or lost jobs.</p>
         </div>
       </section>
 
-      {/* ---------- HOW IT WORKS ---------- */}
-      <section id="how" className="mb-24 scroll-mt-20">
-        <span
-          className="text-xs font-semibold tracking-widest uppercase"
-          style={{ color: "#8F6E32" }}
-        >
-          How it works
-        </span>
-        <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight mt-3 mb-10 max-w-2xl leading-[1.15]">
-          Set your prices once. It quotes for you after that.
-        </h2>
 
-        <ol className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <li className="border-t pt-5" style={{ borderColor: "#DED6C4" }}>
-            <div className="font-mono text-xs mb-3" style={{ color: "#B08A44" }}>
-              STEP 1
-            </div>
-            <h3 className="font-display text-xl font-semibold mb-2">
-              Set up your pricing
-            </h3>
-            <p className="text-sm text-[#6B6558] leading-relaxed">
-              Pick your trade and Knollside starts you with a working estimator
-              with materials, options, add-ons and a labor rate. Rename, reprice,
-              add or remove anything until it matches how you actually quote.
-            </p>
-          </li>
-
-          <li className="border-t pt-5" style={{ borderColor: "#DED6C4" }}>
-            <div className="font-mono text-xs mb-3" style={{ color: "#B08A44" }}>
-              STEP 2
-            </div>
-            <h3 className="font-display text-xl font-semibold mb-2">
-              Put it where customers are
-            </h3>
-            <p className="text-sm text-[#6B6558] leading-relaxed">
-              Paste one line of code on your website. No website, or can&rsquo;t
-              edit it? Share your Knollside link instead: in your
-              Instagram bio, Google profile, email signature, or a text.
-            </p>
-          </li>
-
-          <li className="border-t pt-5" style={{ borderColor: "#DED6C4" }}>
-            <div className="font-mono text-xs mb-3" style={{ color: "#B08A44" }}>
-              STEP 3
-            </div>
-            <h3 className="font-display text-xl font-semibold mb-2">
-              Get the lead
-            </h3>
-            <p className="text-sm text-[#6B6558] leading-relaxed">
-              Customers get a real price in seconds, then send it to you to
-              confirm. Their name, email, phone and job details land in your
-              dashboard while they&rsquo;re still interested.
-            </p>
-          </li>
-        </ol>
-
-        <p className="text-sm text-[#8A836F] mt-8">
-          Change a price later and it updates everywhere instantly. No
-          re-embedding, no touching your website again.
-        </p>
-      </section>
-
-      {/* ---------- TWO WAYS TO GET STARTED ---------- */}
-      <section className="mb-24">
-        <span
-          className="text-xs font-semibold tracking-widest uppercase"
-          style={{ color: "#8F6E32" }}
-        >
-          Two ways to use it
-        </span>
-        <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight mt-3 mb-4 max-w-2xl leading-[1.15]">
-          You don&rsquo;t need a website to use Knollside.
-        </h2>
-        <p className="text-lg text-[#6B6558] mb-10 max-w-2xl">
-          Most people do one of these. Some do both.
-        </p>
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* Option 1, embed */}
-          <div className="rounded-2xl p-6 sm:p-7 bg-white border border-line flex flex-col">
-            <div className="font-mono text-xs mb-3" style={{ color: "#B08A44" }}>
-              OPTION 1
-            </div>
-            <h3 className="font-display text-xl font-semibold mb-2">
-              Put it on your website
-            </h3>
-            <p className="text-sm text-[#6B6558] leading-relaxed mb-5">
-              Paste one line where you want the estimator to show up. Anywhere
-              you can add HTML works, and most site builders can. Change your
-              prices later and the page updates itself.
-            </p>
-
-            <div
-              className="rounded-lg p-4 font-mono text-[11px] leading-relaxed overflow-x-auto"
-              style={{ background: "#211F1B", color: "#BDB49F" }}
-            >
-              <span style={{ color: "#8A836F" }}>&lt;iframe</span>{" "}
-              src=<span style={{ color: "#C39A55" }}>
-                &quot;knollside.com/embed/your-name&quot;
-              </span>{" "}
-              style=<span style={{ color: "#C39A55" }}>
-                &quot;width:100%;height:800px;border:0&quot;
+      <section id="how" className="mb-14 scroll-mt-24 sm:mb-20">
+        <h2 className="mb-5 text-center font-display text-3xl font-semibold tracking-tight sm:text-4xl">How it works</h2>
+        <ol className="grid gap-4 sm:grid-cols-3">
+          {STEPS.map((step, index) => (
+            <li key={step.title} className="rounded-xl border border-line bg-white p-5 sm:p-6">
+              <span className="mb-3 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#F2EDE0] font-semibold text-[#75602F]">
+                {index + 1}
               </span>
-              <span style={{ color: "#8A836F" }}>&gt;&lt;/iframe&gt;</span>
-            </div>
-
-            <p className="text-xs text-[#8A836F] mt-3">
-              Copy it from your dashboard. It comes filled in with your
-              own address.
-            </p>
-          </div>
-
-          {/* Option 2, hosted link */}
-          <div className="rounded-2xl p-6 sm:p-7 bg-white border border-line flex flex-col">
-            <div className="font-mono text-xs mb-3" style={{ color: "#B08A44" }}>
-              OPTION 2
-            </div>
-            <h3 className="font-display text-xl font-semibold mb-2">
-              Just share your link
-            </h3>
-            <p className="text-sm text-[#6B6558] leading-relaxed mb-5">
-              No website, or you can&rsquo;t edit the one you have? Every account
-              gets its own estimator page. Nothing to install. Send the
-              link and it works.
-            </p>
-
-            <div
-              className="rounded-lg p-4 font-mono text-sm"
-              style={{ background: "#F2EDE0", color: "#211F1B" }}
-            >
-              knollside.com/embed/<span style={{ color: "#8F6E32" }}>your-name</span>
-            </div>
-
-            <ul className="mt-4 space-y-1.5 text-sm text-[#6B6558]">
-              <li>&middot; Instagram or Facebook bio</li>
-              <li>&middot; Your Google Business Profile</li>
-              <li>&middot; Email signature</li>
-              <li>&middot; Text it to anyone who asks for a price</li>
-            </ul>
-          </div>
-        </div>
+              <h3 className="mb-2 text-xl font-semibold">{step.title}</h3>
+              <p className="leading-relaxed text-[#514B40]">{step.description}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      {/* ---------- ROI CALCULATOR ---------- */}
-      <section className="mb-24">
-        <span
-          className="text-xs font-semibold tracking-widest uppercase"
-          style={{ color: "#8F6E32" }}
-        >
-          Worth it?
-        </span>
-        <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight mt-3 mb-4 max-w-2xl leading-[1.15]">
-          Run your own numbers.
-        </h2>
-        <p className="text-lg text-[#6B6558] mb-8 max-w-2xl">
-          We&rsquo;re not going to tell you how many jobs this wins you. We
-          don&rsquo;t know your shop. Put in what a job is worth and what you
-          think an instant quote would pick up, and see the arithmetic for
-          yourself.
-        </p>
-        <RoiCalculator starterPrice={39} />
-      </section>
-
-      {/* ---------- PRICING ---------- */}
       <PricingToggle />
 
-      {/* ---------- FAQ ---------- */}
-      <section id="faq" className="mt-24 scroll-mt-20">
-        <span
-          className="text-xs font-semibold tracking-widest uppercase"
-          style={{ color: "#8F6E32" }}
-        >
-          Questions
-        </span>
-        <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight mt-3 mb-8 max-w-2xl leading-[1.15]">
-          The things people ask.
-        </h2>
-
-        <div className="space-y-3 max-w-3xl">
-          {FAQS.map((f) => (
-            <details
-              key={f.q}
-              className="group rounded-xl border border-line bg-white px-5 py-4"
-            >
-              <summary className="flex items-start justify-between gap-4 cursor-pointer list-none font-medium">
-                <span>{f.q}</span>
-                <span
-                  aria-hidden="true"
-                  className="shrink-0 mt-0.5 transition-transform group-open:rotate-45"
-                  style={{ color: "#B08A44" }}
-                >
-                  +
-                </span>
+      <section id="faq" className="mx-auto mt-14 max-w-3xl scroll-mt-24 sm:mt-20">
+        <h2 className="mb-5 text-center font-display text-3xl font-semibold tracking-tight sm:text-4xl">Common questions</h2>
+        <div className="space-y-3">
+          {FAQS.map((faq) => (
+            <details key={faq.q} className="group rounded-xl border border-line bg-white px-5 py-4">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+                {faq.q}
+                <span aria-hidden="true" className="shrink-0 text-xl text-[#8F6E32] transition-transform group-open:rotate-45">+</span>
               </summary>
-              <div className="text-sm text-[#6B6558] leading-relaxed mt-3 space-y-3">
-                {f.a.map((p, i) => (
-                  <p key={i}>{p}</p>
-                ))}
-              </div>
+              <p className="mt-3 leading-relaxed text-[#514B40]">{faq.a}</p>
             </details>
           ))}
+          <details className="group rounded-xl border border-line bg-white px-5 py-4">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold">
+              What could an extra job be worth to my shop?
+              <span aria-hidden="true" className="shrink-0 text-xl text-[#8F6E32] transition-transform group-open:rotate-45">+</span>
+            </summary>
+            <p className="mb-4 mt-3 text-[#514B40]">Use your own numbers to estimate the potential revenue from additional leads.</p>
+            <RoiCalculator starterPrice={starterPrice} />
+          </details>
         </div>
       </section>
 
-      {/* ---------- FINAL CTA ---------- */}
-      <section className="mt-24">
-        <div
-          className="rounded-2xl px-6 py-12 sm:px-12 sm:py-16 text-center"
-          style={{ background: "#211F1B" }}
-        >
-          <h2
-            className="font-display text-3xl sm:text-4xl font-semibold tracking-tight leading-[1.15] max-w-2xl mx-auto"
-            style={{ color: "#F7F3EA" }}
-          >
-            Put a price on your website this afternoon.
-          </h2>
-          <p
-            className="text-base mt-4 max-w-xl mx-auto leading-relaxed"
-            style={{ color: "#BDB49F" }}
-          >
-            Set up your pricing, paste one line into your site, and the next
-            person who asks what a job costs gets an answer instead of a
-            waiting game.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3 justify-center">
-            <Link
-              href="/signup"
-              className="inline-block text-sm font-medium px-6 py-3 rounded-md"
-              style={{ background: "#F7F3EA", color: "#211F1B" }}
-            >
-              Start free &rarr;
-            </Link>
-            <Link
-              href="#pricing"
-              className="inline-block text-sm font-medium px-6 py-3 rounded-md border"
-              style={{ borderColor: "#4A453C", color: "#F7F3EA" }}
-            >
-              See pricing
-            </Link>
-          </div>
-          <p className="text-xs mt-6" style={{ color: "#8A8272" }}>
-            Free for a month. No card to start.
-          </p>
-        </div>
+      <section className="mt-14 rounded-2xl bg-[#211F1B] px-6 py-10 text-center text-[#F7F3EA] sm:mt-20 sm:px-12 sm:py-14">
+        <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">Turn your next price request into a lead.</h2>
+        <p className="mx-auto mt-3 max-w-xl text-lg text-[#D9D0BB]">Try Knollside free for one month. No credit card required.</p>
+        <Link href="/signup" className="mt-6 inline-flex items-center justify-center rounded-lg bg-[#F7F3EA] px-6 py-3 text-base font-semibold text-[#211F1B] hover:bg-white">
+          Create my estimator
+        </Link>
       </section>
 
       <Footer />
